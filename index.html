@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>O que a tia pode comer</title>
+<title>O que a Amandinha pode comer</title>
 <meta name="claude:search" content="Lista interativa de alimentos separada por categorias. Digite um alimento e ele entra sozinho em frutas, legumes, proteínas e outras. Colorida, com desenhos grandes e busca.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f8f1;--card:#fff;--tx:#1d2b22;--mut:#56695c;--ac:#1f7a4d;--on:#fff}
@@ -80,11 +80,12 @@ if(nao.some(x=>n(x)===n(v))){$('nm').textContent='Esse já está aqui.';return}
 nao.push(v);const antes=items.length;items=items.filter(x=>n(x.nome)!==n(v));
 $('nm').textContent=items.length<antes?`“${v}” saiu da lista do que ela pode comer.`:'';save();draw();$('msg').textContent='';drawNao()};
 drawNao();
-$('enviar').onclick=async()=>{const url=location.href.split('#')[0]+'#d='+encodeURIComponent(JSON.stringify({p:items,n:nao}));
-const text='Pode comer: '+(items.map(x=>x.nome).join(', ')||'nada ainda')+'\nNão pode comer: '+(nao.join(', ')||'nada ainda')+'\n\nVer no site: '+url;
-try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('em').textContent='Copiado! Agora é só colar no WhatsApp.'}}catch(e){if(e.name!=='AbortError')$('em').textContent='Não consegui enviar. Tente de novo.'}};
-if(ver){try{const d=JSON.parse(decodeURIComponent(location.hash.slice(3)));
-items=d.p.filter(x=>x&&typeof x.nome==='string'&&C[x.i]);nao=d.n.filter(x=>typeof x==='string');
+$('enviar').onclick=async()=>{const e1=encodeURIComponent;
+const url=location.href.split('#')[0]+'#d='+items.map(x=>x.i+e1(x.nome)).join(',')+';'+nao.map(e1).join(',');
+try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);$('em').textContent='Link copiado! Agora é só colar na conversa.'}}catch(e){if(e.name!=='AbortError')$('em').textContent='Não consegui enviar. Tente de novo.'}};
+if(ver){try{const[p,q]=location.hash.slice(3).split(';').map(t=>t?t.split(','):[]);
+items=p.map(t=>({i:+t[0],nome:decodeURIComponent(t.slice(1))})).filter(x=>C[x.i]);nao=q.map(decodeURIComponent);
+
 document.body.classList.add('ver');$('msg').textContent='👀 Você está vendo a lista que recebeu.';draw();drawNao()}
 catch(e){$('msg').textContent='Esse link está incompleto. Peça para enviar de novo.'}}
 onhashchange=()=>location.reload();
